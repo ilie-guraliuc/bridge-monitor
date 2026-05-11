@@ -9,20 +9,20 @@
   @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap');
 
   :root {
-    --bg:      #0D1117;
-    --surf:    #161B22;
-    --surf2:   #21262D;
-    --border:  #30363D;
-    --text:    #E6EDF3;
-    --dim:     #8B949E;
-    --accent:  #58A6FF;
-    --green:   #3FB950;
-    --red:     #F85149;
-    --yellow:  #D29922;
-    --orange:  #F0883E;
-    --purple:  #A78BFA;
-    --mono:    'Share Tech Mono', monospace;
-    --sans:    'Rajdhani', sans-serif;
+    --bg:     #0D1117;
+    --surf:   #161B22;
+    --surf2:  #21262D;
+    --border: #30363D;
+    --text:   #E6EDF3;
+    --dim:    #8B949E;
+    --accent: #58A6FF;
+    --green:  #3FB950;
+    --red:    #F85149;
+    --yellow: #D29922;
+    --orange: #F0883E;
+    --purple: #A78BFA;
+    --mono:   'Share Tech Mono', monospace;
+    --sans:   'Rajdhani', sans-serif;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -34,14 +34,8 @@
     min-height: 100vh;
     transition: background 0.4s;
   }
-
-  body.alarm {
-    animation: alarmFlash 0.6s infinite alternate;
-  }
-  @keyframes alarmFlash {
-    from { background: #0D1117; }
-    to   { background: #1a0505; }
-  }
+  body.alarm { animation: alarmFlash 0.6s infinite alternate; }
+  @keyframes alarmFlash { from{background:#0D1117} to{background:#1a0505} }
 
   /* ── Header ── */
   header {
@@ -56,247 +50,143 @@
     top: 0;
     z-index: 100;
   }
-  .header-title {
-    font-family: var(--mono);
-    font-size: 14px;
-    color: var(--accent);
-    letter-spacing: 0.08em;
-  }
-  .header-right {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-  }
+  .header-title { font-family: var(--mono); font-size: 14px; color: var(--accent); letter-spacing: .08em; }
+  .header-right { display: flex; align-items: center; gap: 20px; }
   .conn-badge {
-    font-family: var(--mono);
-    font-size: 11px;
-    padding: 4px 10px;
-    border-radius: 4px;
-    border: 1px solid var(--border);
-    background: var(--surf2);
-    color: var(--dim);
-    transition: all 0.3s;
+    font-family: var(--mono); font-size: 11px;
+    padding: 4px 10px; border-radius: 4px;
+    border: 1px solid var(--border); background: var(--surf2); color: var(--dim);
+    transition: all .3s;
   }
-  .conn-badge.connected    { border-color: var(--green);  color: var(--green); }
-  .conn-badge.disconnected { border-color: var(--red);    color: var(--red);   }
-  .conn-badge.alarm-badge  { border-color: var(--red);    color: var(--red);   background: #2a0808; animation: pulse 0.6s infinite; }
-  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+  .conn-badge.connected    { border-color: var(--green); color: var(--green); }
+  .conn-badge.disconnected { border-color: var(--red);   color: var(--red);   }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+  #clock { font-family: var(--mono); font-size: 12px; color: var(--dim); }
 
-  #clock {
-    font-family: var(--mono);
-    font-size: 12px;
-    color: var(--dim);
+  /* ── Tabs ── */
+  .tab-bar {
+    background: var(--surf2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    padding: 0 16px;
   }
+  .tab-btn {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .08em;
+    padding: 10px 18px; cursor: pointer;
+    background: none; border: none; color: var(--dim);
+    border-bottom: 2px solid transparent;
+    transition: all .2s;
+  }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-btn:hover  { color: var(--text); }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
 
   /* ── Layout ── */
-  main {
-    max-width: 1400px;
-    margin: 0 auto;
-    padding: 16px;
-    display: grid;
-    gap: 12px;
-  }
+  main { max-width: 1400px; margin: 0 auto; padding: 16px; display: grid; gap: 12px; }
 
   /* ── Cards ── */
-  .card {
-    background: var(--surf);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    overflow: hidden;
-  }
+  .card { background: var(--surf); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
   .card-header {
-    background: var(--surf2);
-    padding: 6px 14px;
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--dim);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    background: var(--surf2); padding: 6px 14px;
+    font-family: var(--mono); font-size: 10px; color: var(--dim);
+    letter-spacing: .1em; text-transform: uppercase;
     border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
   }
   .card-body { padding: 12px 14px; }
 
-  /* ── Grinda SVG ── */
+  /* ── Grinda ── */
   #beam-svg { width: 100%; height: 140px; display: block; }
 
-  /* ── Valori principale ── */
-  .metrics-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 12px;
-  }
+  /* ── Metrics ── */
+  .metrics-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
   .metric-card {
-    background: var(--surf2);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 16px 14px 12px;
-    text-align: center;
-    position: relative;
-    overflow: hidden;
-    transition: border-color 0.3s;
+    background: var(--surf2); border: 1px solid var(--border);
+    border-radius: 6px; padding: 16px 14px 12px; text-align: center;
+    transition: border-color .3s;
   }
-  .metric-card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 2px;
-    background: var(--accent);
-    transition: background 0.3s;
-  }
-  .metric-label {
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--dim);
-    letter-spacing: 0.12em;
-    margin-bottom: 8px;
-    display: block;
-  }
-  .metric-value {
-    font-family: var(--mono);
-    font-size: 32px;
-    color: var(--accent);
-    line-height: 1;
-    transition: color 0.3s;
-  }
-  .metric-unit {
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--dim);
-    margin-top: 6px;
-    display: block;
-  }
-  .metric-bar {
-    height: 3px;
-    background: var(--border);
-    border-radius: 2px;
-    margin-top: 10px;
-    overflow: hidden;
-  }
-  .metric-bar-fill {
-    height: 100%;
-    border-radius: 2px;
-    background: var(--accent);
-    transition: width 0.4s ease, background 0.3s;
-    width: 0%;
-  }
+  .metric-label { font-family: var(--mono); font-size: 10px; color: var(--dim); letter-spacing: .12em; margin-bottom: 8px; display: block; }
+  .metric-value { font-family: var(--mono); font-size: 32px; color: var(--accent); line-height: 1; transition: color .3s; }
+  .metric-unit  { font-family: var(--mono); font-size: 11px; color: var(--dim); margin-top: 6px; display: block; }
+  .metric-bar   { height: 3px; background: var(--border); border-radius: 2px; margin-top: 10px; overflow: hidden; }
+  .metric-bar-fill { height: 100%; border-radius: 2px; background: var(--accent); transition: width .4s, background .3s; width: 0%; }
 
-  /* ── Grafic ── */
-  .chart-wrap { position: relative; }
+  /* ── Chart — taller ── */
   canvas.chart { width: 100%; display: block; }
 
-  /* ── BME grid ── */
-  .bme-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
+  /* ── ENV grid — 6 cells ── */
+  .env-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  @media(min-width:900px){ .env-grid { grid-template-columns: repeat(6,1fr); } }
+  .env-cell {
+    background: var(--surf2); border: 1px solid var(--border);
+    border-radius: 5px; padding: 10px 10px 8px; text-align: center;
   }
-  .bme-cell {
-    background: var(--surf2);
-    border: 1px solid var(--border);
-    border-radius: 5px;
-    padding: 10px 12px;
-    text-align: center;
-  }
-  .bme-label {
-    font-family: var(--sans);
-    font-size: 11px;
-    font-weight: 500;
-    color: var(--dim);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    margin-bottom: 4px;
-  }
-  .bme-val {
-    font-family: var(--mono);
-    font-size: 22px;
-    color: var(--accent);
-    line-height: 1.1;
-    transition: color 0.3s;
-  }
-  .bme-unit {
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--dim);
-  }
-  .bme-bar { height: 3px; background: var(--border); border-radius: 2px; margin-top: 8px; overflow: hidden; }
-  .bme-bar-fill { height: 100%; border-radius: 2px; background: var(--accent); transition: width 0.4s, background 0.3s; }
+  .env-label { font-family: var(--sans); font-size: 10px; font-weight: 600; color: var(--dim); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 4px; }
+  .env-val   { font-family: var(--mono); font-size: 20px; color: var(--accent); line-height: 1.2; transition: color .3s; }
+  .env-unit  { font-family: var(--mono); font-size: 9px; color: var(--dim); }
+  .env-bar   { height: 3px; background: var(--border); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+  .env-bar-fill { height: 100%; border-radius: 2px; background: var(--accent); transition: width .4s, background .3s; }
 
   /* ── Log ── */
   #log-list {
-    list-style: none;
-    max-height: 220px;
-    overflow-y: auto;
-    font-family: var(--mono);
-    font-size: 11px;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
+    list-style: none; max-height: 200px; overflow-y: auto;
+    font-family: var(--mono); font-size: 11px; display: flex; flex-direction: column; gap: 3px;
   }
-  #log-list li {
-    padding: 4px 8px;
-    border-radius: 3px;
-    background: var(--surf2);
-    color: var(--dim);
-    line-height: 1.4;
-  }
+  #log-list li { padding: 4px 8px; border-radius: 3px; background: var(--surf2); color: var(--dim); line-height: 1.4; }
   #log-list li.log-red    { color: var(--red);    border-left: 2px solid var(--red); }
   #log-list li.log-yellow { color: var(--yellow); border-left: 2px solid var(--yellow); }
   #log-list li.log-green  { color: var(--green);  border-left: 2px solid var(--green); }
   #log-list li.log-blue   { color: var(--accent); border-left: 2px solid var(--accent); }
-  #log-list li.log-alarm  { color: var(--red);    border-left: 2px solid var(--red); background: #1a0505; font-weight: bold; }
+  #log-list li.log-alarm  { color: var(--red);    border-left: 2px solid var(--red); background: #1a0505; }
 
-  /* ── Alarm overlay ── */
-  #alarm-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 999;
-    pointer-events: none;
-    border: 4px solid var(--red);
-    border-radius: 0;
-    animation: borderPulse 0.5s infinite alternate;
+  /* ── Istoric tab ── */
+  #hist-list { display: flex; flex-direction: column; gap: 10px; }
+  .hist-card {
+    background: var(--surf2); border: 1px solid var(--border);
+    border-radius: 6px; overflow: hidden;
   }
-  @keyframes borderPulse { from{opacity:1} to{opacity:0.2} }
+  .hist-card-head {
+    background: var(--surf); padding: 8px 14px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .hist-ts   { font-family: var(--mono); font-size: 11px; color: var(--yellow); }
+  .hist-vals { display: flex; gap: 14px; flex-wrap: wrap; }
+  .hist-val-item { font-family: var(--mono); font-size: 11px; }
+  .hist-body { padding: 10px 14px; display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; }
+  @media(min-width:700px){ .hist-body { grid-template-columns: repeat(6,1fr); } }
+  .hist-env-item { font-family: var(--mono); font-size: 10px; color: var(--dim); }
+  .hist-env-item span { color: var(--accent); display: block; font-size: 12px; }
+  .hist-empty { font-family: var(--mono); font-size: 12px; color: var(--dim); text-align: center; padding: 40px; }
 
-  #alarm-banner {
-    display: none;
-    background: var(--red);
-    color: white;
-    text-align: center;
-    padding: 10px;
-    font-family: var(--mono);
-    font-size: 14px;
-    font-weight: bold;
-    letter-spacing: 0.1em;
-    animation: pulse 0.5s infinite;
+  /* ── Alarm ── */
+  #alarm-overlay { display:none; position:fixed; inset:0; z-index:999; pointer-events:none; border:4px solid var(--red); animation:borderPulse .5s infinite alternate; }
+  @keyframes borderPulse { from{opacity:1} to{opacity:.2} }
+  #alarm-banner { display:none; background:var(--red); color:#fff; text-align:center; padding:10px; font-family:var(--mono); font-size:13px; letter-spacing:.1em; animation:pulse .5s infinite; }
+
+  /* ── Buttons ── */
+  .btn-sm {
+    font-family: var(--mono); font-size: 9px;
+    background: var(--surf); border: 1px solid var(--border);
+    color: var(--dim); padding: 3px 10px; border-radius: 3px; cursor: pointer;
   }
+  .btn-sm:hover { color: var(--text); border-color: var(--dim); }
 
   /* ── Footer ── */
-  footer {
-    text-align: center;
-    padding: 16px;
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--dim);
-    border-top: 1px solid var(--border);
-    margin-top: 8px;
-  }
+  footer { text-align:center; padding:16px; font-family:var(--mono); font-size:10px; color:var(--dim); border-top:1px solid var(--border); margin-top:8px; }
 
   /* ── Responsive ── */
-  @media (max-width: 700px) {
+  @media(max-width:700px){
     .metrics-row { grid-template-columns: 1fr; }
-    .bme-grid    { grid-template-columns: repeat(2,1fr); }
     .metric-value { font-size: 26px; }
     .header-title { font-size: 11px; }
-  }
-  @media (max-width: 480px) {
-    .bme-grid { grid-template-columns: 1fr 1fr; }
   }
 </style>
 </head>
 <body>
 
-<!-- Alarm overlay -->
 <div id="alarm-overlay"></div>
 <div id="alarm-banner">🚨 ALARMĂ — PRAG 20 kg DEPĂȘIT — VERIFICAȚI STRUCTURA! 🚨</div>
 
@@ -309,6 +199,14 @@
   </div>
 </header>
 
+<!-- Tab bar -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('home',this)">  HOME  </button>
+  <button class="tab-btn"        onclick="switchTab('hist',this)">  ISTORIC  </button>
+</div>
+
+<!-- ══ TAB HOME ═══════════════════════════════════════════════ -->
+<div id="tab-home" class="tab-content active">
 <main>
 
   <!-- Grinda -->
@@ -316,14 +214,10 @@
     <div class="card-header">VEDERE FRONTALĂ — GRINDĂ DE TEST</div>
     <div class="card-body" style="padding:8px 14px 12px">
       <svg id="beam-svg" viewBox="0 0 900 140" xmlns="http://www.w3.org/2000/svg">
-        <!-- Umbra -->
         <rect x="55" y="28" width="795" height="58" rx="2" fill="#060a0e"/>
-        <!-- Grinda -->
         <rect id="beam-rect" x="50" y="24" width="795" height="58" rx="2" fill="#6E7681" stroke="#8B949E" stroke-width="1"/>
         <line x1="50" y1="25" x2="845" y2="25" stroke="#8B949E" stroke-width="2"/>
-        <!-- Text grinda -->
         <text x="447" y="63" text-anchor="middle" fill="#4a5568" font-family="'Share Tech Mono',monospace" font-size="12">grinda de test — vedere frontala</text>
-        <!-- Marca tensometrica -->
         <line id="sg-line" x1="447" y1="74" x2="447" y2="96" stroke="#3FB950" stroke-width="1" stroke-dasharray="3,2"/>
         <rect id="sg-rect" x="429" y="96" width="36" height="22" rx="1" fill="#21262D" stroke="#3FB950" stroke-width="2"/>
         <line x1="433" y1="99" x2="433" y2="115" stroke="#3FB950" stroke-width="1"/>
@@ -334,7 +228,6 @@
         <line x1="453" y1="99" x2="453" y2="115" stroke="#3FB950" stroke-width="1"/>
         <line x1="457" y1="99" x2="457" y2="115" stroke="#3FB950" stroke-width="1"/>
         <line x1="461" y1="99" x2="461" y2="115" stroke="#3FB950" stroke-width="1"/>
-        <!-- Etichete -->
         <text id="lbl-sg"    x="447" y="132" text-anchor="middle" fill="#8B949E" font-family="'Share Tech Mono',monospace" font-size="11">SG 1 + SG 2</text>
         <text id="lbl-force" x="180" y="132" text-anchor="middle" fill="#3FB950" font-family="'Share Tech Mono',monospace" font-size="12">F = 0.000 kg</text>
         <text id="lbl-sigma" x="710" y="132" text-anchor="middle" fill="#58A6FF" font-family="'Share Tech Mono',monospace" font-size="12">σ = 0.00000 kgF/cm²</text>
@@ -364,89 +257,200 @@
     </div>
   </div>
 
-  <!-- Grafic -->
+  <!-- Grafic — înălțime mărită -->
   <div class="card">
     <div class="card-header">GRAFIC LIVE — GREUTATE (kg)</div>
-    <div class="card-body" style="padding:8px 12px 12px">
-      <canvas id="chart" class="chart" height="160"></canvas>
+    <div class="card-body" style="padding:10px 12px 14px">
+      <canvas id="chart" class="chart" height="110"></canvas>
     </div>
   </div>
 
-  <!-- BME + Log -->
-  <div style="display:grid;grid-template-columns:1fr 340px;gap:12px">
-
-    <div class="card">
-      <div class="card-header">SENZOR DHT11 — DATE MEDIU AMBIANT</div>
-      <div class="card-body">
-        <div class="bme-grid">
-          <div class="bme-cell">
-            <div class="bme-label">Temperatură</div>
-            <div class="bme-val" id="bme-temp">—</div>
-            <div class="bme-unit">°C</div>
-            <div class="bme-bar"><div class="bme-bar-fill" id="bbar-temp"></div></div>
-          </div>
-          <div class="bme-cell">
-            <div class="bme-label">Umiditate</div>
-            <div class="bme-val" id="bme-hum">—</div>
-            <div class="bme-unit">%</div>
-            <div class="bme-bar"><div class="bme-bar-fill" id="bbar-hum"></div></div>
-          </div>
-          <div class="bme-cell">
-            <div class="bme-label">Status</div>
-            <div class="bme-val" id="bme-status" style="font-size:14px;color:var(--dim)">—</div>
-            <div class="bme-unit">MQTT</div>
-            <div class="bme-bar"><div class="bme-bar-fill" id="bbar-status" style="width:0%"></div></div>
-          </div>
+  <!-- ENV — 6 parametri -->
+  <div class="card">
+    <div class="card-header">DATE MEDIU AMBIANT — DHT11 / BME680</div>
+    <div class="card-body">
+      <div class="env-grid">
+        <div class="env-cell">
+          <div class="env-label">Temperatură</div>
+          <div class="env-val" id="env-temp">—</div>
+          <div class="env-unit">°C</div>
+          <div class="env-bar"><div class="env-bar-fill" id="ebar-temp"></div></div>
+        </div>
+        <div class="env-cell">
+          <div class="env-label">Umiditate</div>
+          <div class="env-val" id="env-hum">—</div>
+          <div class="env-unit">%</div>
+          <div class="env-bar"><div class="env-bar-fill" id="ebar-hum"></div></div>
+        </div>
+        <div class="env-cell">
+          <div class="env-label">Presiune atm.</div>
+          <div class="env-val" id="env-pres" style="font-size:15px">—</div>
+          <div class="env-unit">hPa</div>
+          <div class="env-bar"><div class="env-bar-fill" id="ebar-pres"></div></div>
+        </div>
+        <div class="env-cell">
+          <div class="env-label">Poluare gaz</div>
+          <div class="env-val" id="env-gas">—</div>
+          <div class="env-unit">kΩ</div>
+          <div class="env-bar"><div class="env-bar-fill" id="ebar-gas"></div></div>
+        </div>
+        <div class="env-cell">
+          <div class="env-label">Calitate aer</div>
+          <div class="env-val" id="env-iaq">—</div>
+          <div class="env-unit">IAQ %</div>
+          <div class="env-bar"><div class="env-bar-fill" id="ebar-iaq"></div></div>
+        </div>
+        <div class="env-cell">
+          <div class="env-label">Altitudine</div>
+          <div class="env-val" id="env-alt">—</div>
+          <div class="env-unit">m</div>
+          <div class="env-bar"><div class="env-bar-fill" id="ebar-alt"></div></div>
         </div>
       </div>
     </div>
+  </div>
 
-    <div class="card">
-      <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
-        <span>ALERTE & LOG</span>
-        <button onclick="clearLog()" style="font-family:var(--mono);font-size:9px;background:var(--surf);border:1px solid var(--border);color:var(--dim);padding:2px 8px;border-radius:3px;cursor:pointer">ȘTERGE</button>
-      </div>
-      <div class="card-body" style="padding:8px 10px">
-        <ul id="log-list"></ul>
-      </div>
+  <!-- Log -->
+  <div class="card">
+    <div class="card-header">
+      <span>ALERTE &amp; LOG</span>
+      <button class="btn-sm" onclick="clearLog()">ȘTERGE</button>
     </div>
-
+    <div class="card-body" style="padding:8px 10px">
+      <ul id="log-list"></ul>
+    </div>
   </div>
 
 </main>
+</div><!-- /tab-home -->
 
-<footer>
-  Bridge Structural Monitor — ESP32-S3 + HiveMQ Cloud — date live via MQTT/WSS
-</footer>
+<!-- ══ TAB ISTORIC ════════════════════════════════════════════ -->
+<div id="tab-hist" class="tab-content">
+<main>
+  <div class="card">
+    <div class="card-header">
+      <span>ISTORIC MĂSURĂTORI — Evenimente înregistrate</span>
+      <button class="btn-sm" onclick="clearHistory()">ȘTERGE TOT</button>
+    </div>
+    <div class="card-body" style="padding:12px">
+      <div id="hist-list">
+        <div class="hist-empty" id="hist-empty">Niciun eveniment înregistrat încă.<br>Evenimentele apar automat când greutatea depășește 0.5 kg.</div>
+      </div>
+    </div>
+  </div>
+</main>
+</div><!-- /tab-hist -->
+
+<footer>Bridge Structural Monitor — ESP32-S3 + HiveMQ Cloud — date live via MQTT/WSS</footer>
 
 <script>
-// ── Configurare MQTT (identica cu ESP32) ──────────────────────
-const MQTT_HOST  = '06ae2c4e327b455491f813127a666a8c.s1.eu.hivemq.cloud';
-const MQTT_PORT  = 8884;   // WebSocket Secure pe HiveMQ Cloud
-const MQTT_USER  = 'esp32user';
-const MQTT_PASS  = 'Bridge123';
+// ── Config MQTT ───────────────────────────────────────────────
+const MQTT_HOST = '06ae2c4e327b455491f813127a666a8c.s1.eu.hivemq.cloud';
+const MQTT_PORT = 8884;
+const MQTT_USER = 'esp32user';
+const MQTT_PASS = 'Bridge123';
 const TOPIC_DATA   = 'bridge/data';
 const TOPIC_STATUS = 'bridge/status';
 
-// ── Praguri ───────────────────────────────────────────────────
+// ── Constante ─────────────────────────────────────────────────
 const KG_ALARMA = 20.0;
-const KG_WARN   = [3.0, 8.0, 20.0];
 const ARIA      = 15.0426;
 const E_KGF     = 2500 * 10.1972;
+const HIST_LEN  = 120;
+const PRAG_EVT  = 0.5;   // kg — prag pentru eveniment in istoric
 
 // ── Stare ─────────────────────────────────────────────────────
-const HIST_LEN = 120;
-const histKg   = new Array(HIST_LEN).fill(0);
-let   alarmActive = false;
-let   client      = null;
+const histKg = new Array(HIST_LEN).fill(0);
+let alarmActive = false;
+let client      = null;
+let lastData    = {};
 
-// ── Grafic Canvas ─────────────────────────────────────────────
-const canvas  = document.getElementById('chart');
-const ctx     = canvas.getContext('2d');
+// Detectare eveniment
+let inEvent   = false;
+let eventPeak = 0;
+let eventSnap = [];
+
+// ── Tabs ──────────────────────────────────────────────────────
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+  if (name === 'home') setTimeout(resizeCanvas, 50);
+}
+
+// ── Ceas ──────────────────────────────────────────────────────
+setInterval(() => {
+  document.getElementById('clock').textContent =
+    new Date().toLocaleTimeString('ro-RO');
+}, 1000);
+
+// ── Log ───────────────────────────────────────────────────────
+function addLog(msg, cls) {
+  const ul = document.getElementById('log-list');
+  const li = document.createElement('li');
+  li.className = cls || '';
+  li.textContent = '[' + new Date().toLocaleTimeString('ro-RO') + '] ' + msg;
+  ul.insertBefore(li, ul.firstChild);
+  while (ul.children.length > 100) ul.removeChild(ul.lastChild);
+}
+function clearLog() { document.getElementById('log-list').innerHTML = ''; }
+
+// ── Istoric ───────────────────────────────────────────────────
+function addHistoryEntry(peakKg, envSnap) {
+  const ts   = new Date().toLocaleString('ro-RO');
+  const sig  = peakKg / ARIA;
+  const eps  = (sig / E_KGF) * 1e6;
+  const col  = kgColor(peakKg);
+
+  document.getElementById('hist-empty').style.display = 'none';
+
+  const card = document.createElement('div');
+  card.className = 'hist-card';
+  card.innerHTML = `
+    <div class="hist-card-head">
+      <span class="hist-ts">⚠ ${ts}</span>
+      <div class="hist-vals">
+        <span class="hist-val-item" style="color:${col}">F = ${peakKg.toFixed(3)} kg</span>
+        <span class="hist-val-item" style="color:var(--accent)">σ = ${sig.toFixed(4)} kgF/cm²</span>
+        <span class="hist-val-item" style="color:var(--purple)">ε = ${eps.toFixed(3)} με</span>
+        <span class="hist-val-item" style="color:${envSnap.sms ? 'var(--green)' : 'var(--dim)'}">
+          ${envSnap.sms ? '📱 SMS trimis' : '📵 SMS negat.'}
+        </span>
+      </div>
+    </div>
+    <div class="hist-body">
+      <div class="hist-env-item">Temperatură<span style="color:var(--accent)">${envSnap.temp !== undefined ? envSnap.temp.toFixed(1) + ' °C' : '—'}</span></div>
+      <div class="hist-env-item">Umiditate<span style="color:var(--accent)">${envSnap.hum  !== undefined ? envSnap.hum.toFixed(0)  + ' %'  : '—'}</span></div>
+      <div class="hist-env-item">Presiune<span style="color:var(--accent)">${envSnap.pres !== undefined ? envSnap.pres.toFixed(1) + ' hPa' : '—'}</span></div>
+      <div class="hist-env-item">Poluare gaz<span style="color:var(--accent)">${envSnap.gas  !== undefined ? envSnap.gas.toFixed(1)  + ' kΩ'  : '—'}</span></div>
+      <div class="hist-env-item">Cal. aer IAQ<span style="color:var(--accent)">${envSnap.iaq  !== undefined ? envSnap.iaq.toFixed(0)  + ' %'   : '—'}</span></div>
+      <div class="hist-env-item">Altitudine<span style="color:var(--accent)">${envSnap.alt  !== undefined ? envSnap.alt.toFixed(1)  + ' m'   : '—'}</span></div>
+    </div>`;
+
+  const list = document.getElementById('hist-list');
+  list.insertBefore(card, list.firstChild);
+
+  // Maxim 50 evenimente
+  const cards = list.querySelectorAll('.hist-card');
+  if (cards.length > 50) list.removeChild(list.lastChild);
+}
+
+function clearHistory() {
+  const list = document.getElementById('hist-list');
+  list.querySelectorAll('.hist-card').forEach(c => c.remove());
+  document.getElementById('hist-empty').style.display = 'block';
+}
+
+// ── Canvas ────────────────────────────────────────────────────
+const canvas = document.getElementById('chart');
+const ctx    = canvas.getContext('2d');
 
 function resizeCanvas() {
-  canvas.width  = canvas.offsetWidth  * devicePixelRatio;
-  canvas.height = canvas.offsetHeight * devicePixelRatio;
+  const W = canvas.offsetWidth;
+  const H = canvas.offsetHeight;
+  canvas.width  = W * devicePixelRatio;
+  canvas.height = H * devicePixelRatio;
   ctx.scale(devicePixelRatio, devicePixelRatio);
   drawChart();
 }
@@ -463,161 +467,147 @@ function drawChart() {
   const H = canvas.offsetHeight;
   ctx.clearRect(0, 0, W, H);
 
-  const pad = { t: 20, r: 10, b: 20, l: 10 };
-  const cw = W - pad.l - pad.r;
-  const ch = H - pad.t - pad.b;
+  // padding generos sus si jos
+  const pad = { t: 30, r: 14, b: 28, l: 14 };
+  const cw  = W - pad.l - pad.r;
+  const ch  = H - pad.t - pad.b;
 
-  // Sfundal
   ctx.fillStyle = '#21262D';
   ctx.fillRect(pad.l, pad.t, cw, ch);
 
-  const maxV = Math.max(Math.max(...histKg), KG_ALARMA * 1.05);
+  const maxV = Math.max(Math.max(...histKg), KG_ALARMA * 1.1);
 
   // Linii prag
-  const prags = [[3.0,'#D29922'],[8.0,'#F0883E'],[20.0,'#F85149']];
-  prags.forEach(([p, c]) => {
+  [[3.0,'#D29922'],[8.0,'#F0883E'],[20.0,'#F85149']].forEach(([p,c]) => {
     const py = pad.t + ch - (p / maxV) * ch;
-    ctx.strokeStyle = c;
-    ctx.setLineDash([5, 4]);
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(pad.l, py); ctx.lineTo(pad.l + cw, py);
-    ctx.stroke();
-    ctx.fillStyle = c;
-    ctx.font = '9px "Share Tech Mono"';
-    ctx.fillText(p.toFixed(1), pad.l + cw - 28, py - 3);
+    ctx.strokeStyle = c; ctx.setLineDash([5,4]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(pad.l + cw, py); ctx.stroke();
+    ctx.fillStyle = c; ctx.font = '10px "Share Tech Mono"';
+    ctx.fillText(p + ' kg', pad.l + cw - 42, py - 5);
   });
   ctx.setLineDash([]);
 
-  // Linie date
   if (histKg.some(v => v > 0)) {
-    ctx.lineWidth = 2;
+    const cur = histKg[histKg.length - 1];
+    const col = kgColor(cur);
+
+    // Area
     ctx.beginPath();
     histKg.forEach((v, i) => {
       const x = pad.l + (i / (HIST_LEN - 1)) * cw;
       const y = pad.t + ch - (v / maxV) * ch;
       i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
     });
-    const cur = histKg[histKg.length - 1];
-    ctx.strokeStyle = kgColor(cur);
-    ctx.stroke();
-
-    // Area fill
-    const lastX = pad.l + cw;
-    const lastY = pad.t + ch - (histKg[HIST_LEN-1] / maxV) * ch;
-    ctx.lineTo(lastX, pad.t + ch);
-    ctx.lineTo(pad.l, pad.t + ch);
+    ctx.lineTo(pad.l + cw, pad.t + ch);
+    ctx.lineTo(pad.l,      pad.t + ch);
     ctx.closePath();
     const grad = ctx.createLinearGradient(0, pad.t, 0, pad.t + ch);
-    const col  = kgColor(cur);
-    grad.addColorStop(0,   col + '44');
-    grad.addColorStop(1,   col + '00');
-    ctx.fillStyle = grad;
-    ctx.fill();
+    grad.addColorStop(0, col + '55'); grad.addColorStop(1, col + '00');
+    ctx.fillStyle = grad; ctx.fill();
+
+    // Linie
+    ctx.beginPath();
+    histKg.forEach((v, i) => {
+      const x = pad.l + (i / (HIST_LEN - 1)) * cw;
+      const y = pad.t + ch - (v / maxV) * ch;
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.stroke();
+
+    // Valoare curenta
+    ctx.fillStyle = col; ctx.font = 'bold 13px "Share Tech Mono"';
+    ctx.fillText('F: ' + cur.toFixed(3) + ' kg', pad.l + 10, pad.t + 18);
   }
 
-  // Valoare curenta
-  const cur = histKg[histKg.length - 1];
-  ctx.fillStyle = kgColor(cur);
-  ctx.font = 'bold 12px "Share Tech Mono"';
-  ctx.fillText(`F: ${cur.toFixed(3)} kg`, pad.l + 8, pad.t + 14);
+  // Ax Y — cateva valori
+  ctx.fillStyle = '#8B949E'; ctx.font = '9px "Share Tech Mono"';
+  [0, 0.25, 0.5, 0.75, 1.0].forEach(frac => {
+    const v  = (KG_ALARMA * 1.1 * frac).toFixed(1);
+    const py = pad.t + ch - frac * ch;
+    ctx.fillText(v, pad.l + 3, py - 3);
+    ctx.strokeStyle = '#30363D'; ctx.lineWidth = 0.5; ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(pad.l + cw, py); ctx.stroke();
+  });
 }
 
-// ── Ceas ──────────────────────────────────────────────────────
-setInterval(() => {
-  document.getElementById('clock').textContent =
-    new Date().toLocaleTimeString('ro-RO');
-}, 1000);
-
-// ── Log ───────────────────────────────────────────────────────
-function addLog(msg, cls = '') {
-  const ul = document.getElementById('log-list');
-  const li = document.createElement('li');
-  li.className = cls;
-  const ts = new Date().toLocaleTimeString('ro-RO');
-  li.textContent = `[${ts}] ${msg}`;
-  ul.insertBefore(li, ul.firstChild);
-  while (ul.children.length > 80) ul.removeChild(ul.lastChild);
-}
-
-function clearLog() {
-  document.getElementById('log-list').innerHTML = '';
-}
-
-// ── Culori metrice ────────────────────────────────────────────
-function setMetricColor(id, barId, cardId, val, max, col, topCol) {
-  document.getElementById(id).style.color   = col;
-  document.getElementById(barId).style.width      = Math.min(val / max * 100, 100) + '%';
-  document.getElementById(barId).style.background = col;
-  document.getElementById(cardId).style.borderColor = topCol || col;
-  document.getElementById(cardId).querySelector('.metric-card::before') // skip
-  document.getElementById(cardId).style.setProperty('--bar-col', col);
-}
-
-// ── Actualizare UI ────────────────────────────────────────────
+// ── Update UI ─────────────────────────────────────────────────
 function updateUI(d) {
   const kg      = parseFloat(d.kg)      || 0;
   const sigma   = parseFloat(d.sigma)   || 0;
   const epsilon = parseFloat(d.epsilon) || 0;
   const temp    = parseFloat(d.temp)    || 0;
   const hum     = parseFloat(d.hum)     || 0;
+  const pres    = parseFloat(d.pres)    || 0;
+  const gas     = parseFloat(d.gas)     || 0;
+  const iaq     = parseFloat(d.iaq)     || 0;
+  const alt     = parseFloat(d.altitude)|| 0;
+  const sms     = d.sms === true || d.sms === 'true';
+
+  lastData = { temp, hum, pres, gas, iaq, alt, sms };
 
   // Historia
   histKg.push(kg); histKg.shift();
 
-  // Culori kg
+  // ── kg ──
   const colKg = kgColor(kg);
-  document.getElementById('val-kg').textContent    = kg.toFixed(3);
-  document.getElementById('val-kg').style.color    = colKg;
-  document.getElementById('bar-kg').style.width    = Math.min(kg / KG_ALARMA * 100, 100) + '%';
+  document.getElementById('val-kg').textContent  = kg.toFixed(3);
+  document.getElementById('val-kg').style.color  = colKg;
+  document.getElementById('bar-kg').style.width  = Math.min(kg / KG_ALARMA * 100, 100) + '%';
   document.getElementById('bar-kg').style.background = colKg;
   document.getElementById('card-kg').style.borderColor = colKg;
 
-  // σ
-  const colS = kg >= 20 ? '#F85149' : kg >= 8 ? '#F0883E' : kg >= 3 ? '#D29922' : '#58A6FF';
-  document.getElementById('val-sigma').textContent   = sigma.toFixed(5);
-  document.getElementById('val-sigma').style.color   = colS;
-  document.getElementById('bar-sigma').style.width   = Math.min(sigma / (KG_ALARMA / ARIA) * 100, 100) + '%';
+  // ── σ ──
+  const colS = colKg === '#3FB950' ? '#58A6FF' : colKg;
+  document.getElementById('val-sigma').textContent  = sigma.toFixed(5);
+  document.getElementById('val-sigma').style.color  = colS;
+  document.getElementById('bar-sigma').style.width  = Math.min(sigma / (KG_ALARMA / ARIA) * 100, 100) + '%';
   document.getElementById('bar-sigma').style.background = colS;
 
-  // ε
-  const colE = kg >= 20 ? '#F85149' : kg >= 8 ? '#F0883E' : kg >= 3 ? '#D29922' : '#A78BFA';
-  document.getElementById('val-eps').textContent     = epsilon.toFixed(3);
-  document.getElementById('val-eps').style.color     = colE;
-  document.getElementById('bar-eps').style.width     = Math.min(epsilon / (KG_ALARMA / ARIA / E_KGF * 1e6) * 100, 100) + '%';
+  // ── ε ──
+  const colE = colKg === '#3FB950' ? '#A78BFA' : colKg;
+  document.getElementById('val-eps').textContent  = epsilon.toFixed(3);
+  document.getElementById('val-eps').style.color  = colE;
+  document.getElementById('bar-eps').style.width  = Math.min(epsilon / (KG_ALARMA / ARIA / E_KGF * 1e6) * 100, 100) + '%';
   document.getElementById('bar-eps').style.background = colE;
 
-  // Grinda SVG — schimba culoarea marcii
-  ['sg-line','sg-rect'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) { el.setAttribute('stroke', colKg); }
-  });
-  document.querySelectorAll('#beam-svg line[stroke="#3FB950"]').forEach(l => l.setAttribute('stroke', colKg));
-  document.getElementById('lbl-force').textContent = `F = ${kg.toFixed(3)} kg`;
+  // ── SVG ──
+  document.getElementById('lbl-force').textContent = 'F = ' + kg.toFixed(3) + ' kg';
   document.getElementById('lbl-force').setAttribute('fill', colKg);
-  document.getElementById('lbl-sigma').textContent = `σ = ${sigma.toFixed(5)} kgF/cm²`;
+  document.getElementById('lbl-sigma').textContent = 'σ = ' + sigma.toFixed(5) + ' kgF/cm²';
   document.getElementById('lbl-sigma').setAttribute('fill', colS);
+  document.getElementById('sg-line').setAttribute('stroke', colKg);
+  document.getElementById('sg-rect').setAttribute('stroke', colKg);
 
-  // DHT11
-  const colT = temp > 40 ? '#F0883E' : '#58A6FF';
-  const colH = hum  > 76 ? '#F0883E' : '#58A6FF';
-  document.getElementById('bme-temp').textContent   = temp.toFixed(1);
-  document.getElementById('bme-temp').style.color   = colT;
-  document.getElementById('bbar-temp').style.width  = Math.min(temp / 60 * 100, 100) + '%';
-  document.getElementById('bbar-temp').style.background = colT;
-  document.getElementById('bme-hum').textContent    = hum.toFixed(0);
-  document.getElementById('bme-hum').style.color    = colH;
-  document.getElementById('bbar-hum').style.width   = Math.min(hum / 100 * 100, 100) + '%';
-  document.getElementById('bbar-hum').style.background = colH;
+  // ── ENV ──
+  const colT   = temp > 40   ? '#F0883E' : '#58A6FF';
+  const colH   = hum  > 76   ? '#F0883E' : '#58A6FF';
+  const colG   = gas  < 20   ? '#F85149' : gas < 40 ? '#F0883E' : '#3FB950';
+  const colIAQ = iaq  < 50   ? '#F85149' : iaq < 70 ? '#D29922' : '#3FB950';
+  const colP   = '#58A6FF';
+  const colA   = '#58A6FF';
 
-  // Alarma
+  function setEnv(id, barId, val, txt, col, frac) {
+    document.getElementById(id).textContent       = txt;
+    document.getElementById(id).style.color       = col;
+    document.getElementById(barId).style.width    = Math.min(Math.max(frac,0),1)*100 + '%';
+    document.getElementById(barId).style.background = col;
+  }
+
+  setEnv('env-temp', 'ebar-temp', temp, temp.toFixed(1), colT,   temp / 60);
+  setEnv('env-hum',  'ebar-hum',  hum,  hum.toFixed(0),  colH,   hum  / 100);
+  setEnv('env-pres', 'ebar-pres', pres, pres > 0 ? pres.toFixed(1) : '—', colP, (pres - 950) / 100);
+  setEnv('env-gas',  'ebar-gas',  gas,  gas > 0  ? gas.toFixed(1)  : '—', colG,  gas  / 100);
+  setEnv('env-iaq',  'ebar-iaq',  iaq,  iaq > 0  ? iaq.toFixed(0)  : '—', colIAQ, iaq / 100);
+  setEnv('env-alt',  'ebar-alt',  alt,  alt !== 0 ? alt.toFixed(1) + '' : '—', colA, Math.abs(alt) / 500);
+
+  // ── Alarma ──
   const isAlarm = kg >= KG_ALARMA;
   if (isAlarm && !alarmActive) {
     alarmActive = true;
     document.body.classList.add('alarm');
     document.getElementById('alarm-overlay').style.display = 'block';
     document.getElementById('alarm-banner').style.display  = 'block';
-    addLog(`🚨 ALARMĂ! Greutate critică: ${kg.toFixed(2)} kg | σ=${sigma.toFixed(4)} kgF/cm²`, 'log-alarm');
+    addLog('🚨 ALARMĂ! ' + kg.toFixed(2) + ' kg | σ=' + sigma.toFixed(4) + ' kgF/cm²', 'log-alarm');
   } else if (!isAlarm && alarmActive) {
     alarmActive = false;
     document.body.classList.remove('alarm');
@@ -625,30 +615,39 @@ function updateUI(d) {
     document.getElementById('alarm-banner').style.display  = 'none';
   }
 
-  // Alerte nivel
-  if (kg >= 8.0 && kg < 20.0)  { /* logat o singura data mai jos */ }
+  // ── Alerte nivel (cu debounce simplu) ──
+  if (kg >= 8.0 && kg < 20.0 && Math.abs(kg - (histKg[HIST_LEN-2]||0)) > 0.5)
+    addLog('⚠ Pericol: ' + kg.toFixed(2) + ' kg > 8 kg', 'log-yellow');
+  else if (kg >= 3.0 && kg < 8.0 && Math.abs(kg - (histKg[HIST_LEN-2]||0)) > 0.5)
+    addLog('⚡ Atenție: ' + kg.toFixed(2) + ' kg > 3 kg', 'log-yellow');
 
-  // SMS
-  if (d.sms === true || d.sms === 'true') {
-    addLog(`📱 SMS trimis de ESP32!`, 'log-blue');
+  if (sms) addLog('📱 SMS trimis de ESP32!', 'log-blue');
+
+  // ── Detectare eveniment → Istoric ──
+  if (kg >= PRAG_EVT) {
+    inEvent = true;
+    if (kg > eventPeak) eventPeak = kg;
+  } else if (inEvent) {
+    inEvent = false;
+    addHistoryEntry(eventPeak, lastData);
+    addLog('Eveniment salvat în istoric — vârf ' + eventPeak.toFixed(3) + ' kg', 'log-green');
+    eventPeak = 0;
   }
 
   drawChart();
 }
 
-// ── Conexiune MQTT ────────────────────────────────────────────
+// ── MQTT ──────────────────────────────────────────────────────
 function connect() {
   const badge = document.getElementById('conn-badge');
   badge.textContent = '◌ CONECTARE...';
   badge.className   = 'conn-badge';
 
-  const url = `wss://${MQTT_HOST}:${MQTT_PORT}/mqtt`;
-
-  client = mqtt.connect(url, {
-    username:    MQTT_USER,
-    password:    MQTT_PASS,
-    clientId:    'bridge-web-' + Math.random().toString(16).substr(2, 8),
-    clean:       true,
+  client = mqtt.connect('wss://' + MQTT_HOST + ':' + MQTT_PORT + '/mqtt', {
+    username:        MQTT_USER,
+    password:        MQTT_PASS,
+    clientId:        'bridge-web-' + Math.random().toString(16).substr(2,8),
+    clean:           true,
     reconnectPeriod: 5000,
     connectTimeout:  10000,
   });
@@ -656,10 +655,6 @@ function connect() {
   client.on('connect', () => {
     badge.textContent = '● CONECTAT';
     badge.className   = 'conn-badge connected';
-    document.getElementById('bme-status').textContent   = 'ONLINE';
-    document.getElementById('bme-status').style.color   = '#3FB950';
-    document.getElementById('bbar-status').style.width  = '100%';
-    document.getElementById('bbar-status').style.background = '#3FB950';
     client.subscribe(TOPIC_DATA);
     client.subscribe(TOPIC_STATUS);
     addLog('Conectat la HiveMQ Cloud — date live active.', 'log-green');
@@ -668,35 +663,23 @@ function connect() {
   client.on('message', (topic, payload) => {
     try {
       const d = JSON.parse(payload.toString());
-      if (topic === TOPIC_DATA) {
-        updateUI(d);
-        // Alerte nivel (o singura data la trecerea pragului)
-        const kg = parseFloat(d.kg) || 0;
-        if (kg >= 8.0 && kg < 20.0)  addLog(`⚠ Pericol: ${kg.toFixed(2)} kg > 8 kg`, 'log-yellow');
-        else if (kg >= 3.0 && kg < 8.0) addLog(`⚡ Atenție: ${kg.toFixed(2)} kg > 3 kg`, 'log-yellow');
-      }
-    } catch(e) {
-      console.error('Parse error:', e);
-    }
+      if (topic === TOPIC_DATA) updateUI(d);
+    } catch(e) { console.error(e); }
   });
 
   client.on('reconnect', () => {
     badge.textContent = '◌ RECONECTARE...';
     badge.className   = 'conn-badge';
-    addLog('Reconectare la broker...', '');
   });
 
   client.on('offline', () => {
     badge.textContent = '○ DECONECTAT';
     badge.className   = 'conn-badge disconnected';
-    document.getElementById('bme-status').textContent = 'OFFLINE';
-    document.getElementById('bme-status').style.color = '#F85149';
-    addLog('Conexiune pierdută.', 'log-red');
+    addLog('Conexiune pierdută — reconectare automată...', 'log-red');
   });
 
-  client.on('error', (err) => {
-    console.error('MQTT error:', err);
-    addLog('Eroare conexiune MQTT: ' + err.message, 'log-red');
+  client.on('error', err => {
+    addLog('Eroare MQTT: ' + err.message, 'log-red');
   });
 }
 
@@ -706,10 +689,7 @@ window.addEventListener('load', () => {
   connect();
   addLog('Sistem pornit. Se conectează la broker...', '');
 });
-
-window.addEventListener('resize', () => {
-  resizeCanvas();
-});
+window.addEventListener('resize', resizeCanvas);
 </script>
 </body>
 </html>
