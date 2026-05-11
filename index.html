@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bridge Structural Monitor</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/4.3.7/mqtt.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+  :root {
+    --bg:      #0D1117;
+    --surf:    #161B22;
+    --surf2:   #21262D;
+    --border:  #30363D;
+    --text:    #E6EDF3;
+    --dim:     #8B949E;
+    --accent:  #58A6FF;
+    --green:   #3FB950;
+    --red:     #F85149;
+    --yellow:  #D29922;
+    --orange:  #F0883E;
+    --purple:  #A78BFA;
+    --mono:    'Share Tech Mono', monospace;
+    --sans:    'Rajdhani', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    transition: background 0.4s;
+  }
+
+  body.alarm {
+    animation: alarmFlash 0.6s infinite alternate;
+  }
+  @keyframes alarmFlash {
+    from { background: #0D1117; }
+    to   { background: #1a0505; }
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--surf);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-title {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .conn-badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--surf2);
+    color: var(--dim);
+    transition: all 0.3s;
+  }
+  .conn-badge.connected    { border-color: var(--green);  color: var(--green); }
+  .conn-badge.disconnected { border-color: var(--red);    color: var(--red);   }
+  .conn-badge.alarm-badge  { border-color: var(--red);    color: var(--red);   background: #2a0808; animation: pulse 0.6s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+  #clock {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--dim);
+  }
+
+  /* ── Layout ── */
+  main {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 16px;
+    display: grid;
+    gap: 12px;
+  }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--surf);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .card-header {
+    background: var(--surf2);
+    padding: 6px 14px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--dim);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-body { padding: 12px 14px; }
+
+  /* ── Grinda SVG ── */
+  #beam-svg { width: 100%; height: 140px; display: block; }
+
+  /* ── Valori principale ── */
+  .metrics-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+  }
+  .metric-card {
+    background: var(--surf2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px 14px 12px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+  .metric-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    transition: background 0.3s;
+  }
+  .metric-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--dim);
+    letter-spacing: 0.12em;
+    margin-bottom: 8px;
+    display: block;
+  }
+  .metric-value {
+    font-family: var(--mono);
+    font-size: 32px;
+    color: var(--accent);
+    line-height: 1;
+    transition: color 0.3s;
+  }
+  .metric-unit {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--dim);
+    margin-top: 6px;
+    display: block;
+  }
+  .metric-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-top: 10px;
+    overflow: hidden;
+  }
+  .metric-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--accent);
+    transition: width 0.4s ease, background 0.3s;
+    width: 0%;
+  }
+
+  /* ── Grafic ── */
+  .chart-wrap { position: relative; }
+  canvas.chart { width: 100%; display: block; }
+
+  /* ── BME grid ── */
+  .bme-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .bme-cell {
+    background: var(--surf2);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .bme-label {
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--dim);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .bme-val {
+    font-family: var(--mono);
+    font-size: 22px;
+    color: var(--accent);
+    line-height: 1.1;
+    transition: color 0.3s;
+  }
+  .bme-unit {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--dim);
+  }
+  .bme-bar { height: 3px; background: var(--border); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+  .bme-bar-fill { height: 100%; border-radius: 2px; background: var(--accent); transition: width 0.4s, background 0.3s; }
+
+  /* ── Log ── */
+  #log-list {
+    list-style: none;
+    max-height: 220px;
+    overflow-y: auto;
+    font-family: var(--mono);
+    font-size: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  #log-list li {
+    padding: 4px 8px;
+    border-radius: 3px;
+    background: var(--surf2);
+    color: var(--dim);
+    line-height: 1.4;
+  }
+  #log-list li.log-red    { color: var(--red);    border-left: 2px solid var(--red); }
+  #log-list li.log-yellow { color: var(--yellow); border-left: 2px solid var(--yellow); }
+  #log-list li.log-green  { color: var(--green);  border-left: 2px solid var(--green); }
+  #log-list li.log-blue   { color: var(--accent); border-left: 2px solid var(--accent); }
+  #log-list li.log-alarm  { color: var(--red);    border-left: 2px solid var(--red); background: #1a0505; font-weight: bold; }
+
+  /* ── Alarm overlay ── */
+  #alarm-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    pointer-events: none;
+    border: 4px solid var(--red);
+    border-radius: 0;
+    animation: borderPulse 0.5s infinite alternate;
+  }
+  @keyframes borderPulse { from{opacity:1} to{opacity:0.2} }
+
+  #alarm-banner {
+    display: none;
+    background: var(--red);
+    color: white;
+    text-align: center;
+    padding: 10px;
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 0.1em;
+    animation: pulse 0.5s infinite;
+  }
+
+  /* ── Footer ── */
+  footer {
+    text-align: center;
+    padding: 16px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--dim);
+    border-top: 1px solid var(--border);
+    margin-top: 8px;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 700px) {
+    .metrics-row { grid-template-columns: 1fr; }
+    .bme-grid    { grid-template-columns: repeat(2,1fr); }
+    .metric-value { font-size: 26px; }
+    .header-title { font-size: 11px; }
+  }
+  @media (max-width: 480px) {
+    .bme-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Alarm overlay -->
+<div id="alarm-overlay"></div>
+<div id="alarm-banner">🚨 ALARMĂ — PRAG 20 kg DEPĂȘIT — VERIFICAȚI STRUCTURA! 🚨</div>
+
+<!-- Header -->
+<header>
+  <div class="header-title">⬡ BRIDGE STRUCTURAL MONITOR</div>
+  <div class="header-right">
+    <span id="conn-badge" class="conn-badge disconnected">○ DECONECTAT</span>
+    <span id="clock">--:--:--</span>
+  </div>
+</header>
+
+<main>
+
+  <!-- Grinda -->
+  <div class="card">
+    <div class="card-header">VEDERE FRONTALĂ — GRINDĂ DE TEST</div>
+    <div class="card-body" style="padding:8px 14px 12px">
+      <svg id="beam-svg" viewBox="0 0 900 140" xmlns="http://www.w3.org/2000/svg">
+        <!-- Umbra -->
+        <rect x="55" y="28" width="795" height="58" rx="2" fill="#060a0e"/>
+        <!-- Grinda -->
+        <rect id="beam-rect" x="50" y="24" width="795" height="58" rx="2" fill="#6E7681" stroke="#8B949E" stroke-width="1"/>
+        <line x1="50" y1="25" x2="845" y2="25" stroke="#8B949E" stroke-width="2"/>
+        <!-- Text grinda -->
+        <text x="447" y="63" text-anchor="middle" fill="#4a5568" font-family="'Share Tech Mono',monospace" font-size="12">grinda de test — vedere frontala</text>
+        <!-- Marca tensometrica -->
+        <line id="sg-line" x1="447" y1="74" x2="447" y2="96" stroke="#3FB950" stroke-width="1" stroke-dasharray="3,2"/>
+        <rect id="sg-rect" x="429" y="96" width="36" height="22" rx="1" fill="#21262D" stroke="#3FB950" stroke-width="2"/>
+        <line x1="433" y1="99" x2="433" y2="115" stroke="#3FB950" stroke-width="1"/>
+        <line x1="437" y1="99" x2="437" y2="115" stroke="#3FB950" stroke-width="1"/>
+        <line x1="441" y1="99" x2="441" y2="115" stroke="#3FB950" stroke-width="1"/>
+        <line x1="445" y1="99" x2="445" y2="115" stroke="#3FB950" stroke-width="1"/>
+        <line x1="449" y1="99" x2="449" y2="115" stroke="#3FB950" stroke-width="1"/>
+        <line x1="453" y1="99" x2="453" y2="115" stroke="#3FB950" stroke-width="1"/>
+        <line x1="457" y1="99" x2="457" y2="115" stroke="#3FB950" stroke-width="1"/>
+        <line x1="461" y1="99" x2="461" y2="115" stroke="#3FB950" stroke-width="1"/>
+        <!-- Etichete -->
+        <text id="lbl-sg"    x="447" y="132" text-anchor="middle" fill="#8B949E" font-family="'Share Tech Mono',monospace" font-size="11">SG 1 + SG 2</text>
+        <text id="lbl-force" x="180" y="132" text-anchor="middle" fill="#3FB950" font-family="'Share Tech Mono',monospace" font-size="12">F = 0.000 kg</text>
+        <text id="lbl-sigma" x="710" y="132" text-anchor="middle" fill="#58A6FF" font-family="'Share Tech Mono',monospace" font-size="12">σ = 0.00000 kgF/cm²</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Valori principale -->
+  <div class="metrics-row">
+    <div class="metric-card" id="card-kg">
+      <span class="metric-label">GREUTATE  F</span>
+      <div class="metric-value" id="val-kg">0.000</div>
+      <span class="metric-unit">kg</span>
+      <div class="metric-bar"><div class="metric-bar-fill" id="bar-kg"></div></div>
+    </div>
+    <div class="metric-card" id="card-sigma">
+      <span class="metric-label">TENSIUNE  σ</span>
+      <div class="metric-value" id="val-sigma" style="font-size:22px">0.00000</div>
+      <span class="metric-unit">kgF/cm²</span>
+      <div class="metric-bar"><div class="metric-bar-fill" id="bar-sigma" style="background:var(--accent)"></div></div>
+    </div>
+    <div class="metric-card" id="card-eps">
+      <span class="metric-label">DEFORMAȚIE  ε</span>
+      <div class="metric-value" id="val-eps" style="color:var(--purple);font-size:22px">0.000</div>
+      <span class="metric-unit">με</span>
+      <div class="metric-bar"><div class="metric-bar-fill" id="bar-eps" style="background:var(--purple)"></div></div>
+    </div>
+  </div>
+
+  <!-- Grafic -->
+  <div class="card">
+    <div class="card-header">GRAFIC LIVE — GREUTATE (kg)</div>
+    <div class="card-body" style="padding:8px 12px 12px">
+      <canvas id="chart" class="chart" height="160"></canvas>
+    </div>
+  </div>
+
+  <!-- BME + Log -->
+  <div style="display:grid;grid-template-columns:1fr 340px;gap:12px">
+
+    <div class="card">
+      <div class="card-header">SENZOR DHT11 — DATE MEDIU AMBIANT</div>
+      <div class="card-body">
+        <div class="bme-grid">
+          <div class="bme-cell">
+            <div class="bme-label">Temperatură</div>
+            <div class="bme-val" id="bme-temp">—</div>
+            <div class="bme-unit">°C</div>
+            <div class="bme-bar"><div class="bme-bar-fill" id="bbar-temp"></div></div>
+          </div>
+          <div class="bme-cell">
+            <div class="bme-label">Umiditate</div>
+            <div class="bme-val" id="bme-hum">—</div>
+            <div class="bme-unit">%</div>
+            <div class="bme-bar"><div class="bme-bar-fill" id="bbar-hum"></div></div>
+          </div>
+          <div class="bme-cell">
+            <div class="bme-label">Status</div>
+            <div class="bme-val" id="bme-status" style="font-size:14px;color:var(--dim)">—</div>
+            <div class="bme-unit">MQTT</div>
+            <div class="bme-bar"><div class="bme-bar-fill" id="bbar-status" style="width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
+        <span>ALERTE & LOG</span>
+        <button onclick="clearLog()" style="font-family:var(--mono);font-size:9px;background:var(--surf);border:1px solid var(--border);color:var(--dim);padding:2px 8px;border-radius:3px;cursor:pointer">ȘTERGE</button>
+      </div>
+      <div class="card-body" style="padding:8px 10px">
+        <ul id="log-list"></ul>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+
+<footer>
+  Bridge Structural Monitor — ESP32-S3 + HiveMQ Cloud — date live via MQTT/WSS
+</footer>
+
+<script>
+// ── Configurare MQTT (identica cu ESP32) ──────────────────────
+const MQTT_HOST  = '06ae2c4e327b455491f813127a666a8c.s1.eu.hivemq.cloud';
+const MQTT_PORT  = 8884;   // WebSocket Secure pe HiveMQ Cloud
+const MQTT_USER  = 'esp32user';
+const MQTT_PASS  = 'Bridge123';
+const TOPIC_DATA   = 'bridge/data';
+const TOPIC_STATUS = 'bridge/status';
+
+// ── Praguri ───────────────────────────────────────────────────
+const KG_ALARMA = 20.0;
+const KG_WARN   = [3.0, 8.0, 20.0];
+const ARIA      = 15.0426;
+const E_KGF     = 2500 * 10.1972;
+
+// ── Stare ─────────────────────────────────────────────────────
+const HIST_LEN = 120;
+const histKg   = new Array(HIST_LEN).fill(0);
+let   alarmActive = false;
+let   client      = null;
+
+// ── Grafic Canvas ─────────────────────────────────────────────
+const canvas  = document.getElementById('chart');
+const ctx     = canvas.getContext('2d');
+
+function resizeCanvas() {
+  canvas.width  = canvas.offsetWidth  * devicePixelRatio;
+  canvas.height = canvas.offsetHeight * devicePixelRatio;
+  ctx.scale(devicePixelRatio, devicePixelRatio);
+  drawChart();
+}
+
+function kgColor(v) {
+  if (v >= 20.0) return '#F85149';
+  if (v >= 8.0)  return '#F0883E';
+  if (v >= 3.0)  return '#D29922';
+  return '#3FB950';
+}
+
+function drawChart() {
+  const W = canvas.offsetWidth;
+  const H = canvas.offsetHeight;
+  ctx.clearRect(0, 0, W, H);
+
+  const pad = { t: 20, r: 10, b: 20, l: 10 };
+  const cw = W - pad.l - pad.r;
+  const ch = H - pad.t - pad.b;
+
+  // Sfundal
+  ctx.fillStyle = '#21262D';
+  ctx.fillRect(pad.l, pad.t, cw, ch);
+
+  const maxV = Math.max(Math.max(...histKg), KG_ALARMA * 1.05);
+
+  // Linii prag
+  const prags = [[3.0,'#D29922'],[8.0,'#F0883E'],[20.0,'#F85149']];
+  prags.forEach(([p, c]) => {
+    const py = pad.t + ch - (p / maxV) * ch;
+    ctx.strokeStyle = c;
+    ctx.setLineDash([5, 4]);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, py); ctx.lineTo(pad.l + cw, py);
+    ctx.stroke();
+    ctx.fillStyle = c;
+    ctx.font = '9px "Share Tech Mono"';
+    ctx.fillText(p.toFixed(1), pad.l + cw - 28, py - 3);
+  });
+  ctx.setLineDash([]);
+
+  // Linie date
+  if (histKg.some(v => v > 0)) {
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    histKg.forEach((v, i) => {
+      const x = pad.l + (i / (HIST_LEN - 1)) * cw;
+      const y = pad.t + ch - (v / maxV) * ch;
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    });
+    const cur = histKg[histKg.length - 1];
+    ctx.strokeStyle = kgColor(cur);
+    ctx.stroke();
+
+    // Area fill
+    const lastX = pad.l + cw;
+    const lastY = pad.t + ch - (histKg[HIST_LEN-1] / maxV) * ch;
+    ctx.lineTo(lastX, pad.t + ch);
+    ctx.lineTo(pad.l, pad.t + ch);
+    ctx.closePath();
+    const grad = ctx.createLinearGradient(0, pad.t, 0, pad.t + ch);
+    const col  = kgColor(cur);
+    grad.addColorStop(0,   col + '44');
+    grad.addColorStop(1,   col + '00');
+    ctx.fillStyle = grad;
+    ctx.fill();
+  }
+
+  // Valoare curenta
+  const cur = histKg[histKg.length - 1];
+  ctx.fillStyle = kgColor(cur);
+  ctx.font = 'bold 12px "Share Tech Mono"';
+  ctx.fillText(`F: ${cur.toFixed(3)} kg`, pad.l + 8, pad.t + 14);
+}
+
+// ── Ceas ──────────────────────────────────────────────────────
+setInterval(() => {
+  document.getElementById('clock').textContent =
+    new Date().toLocaleTimeString('ro-RO');
+}, 1000);
+
+// ── Log ───────────────────────────────────────────────────────
+function addLog(msg, cls = '') {
+  const ul = document.getElementById('log-list');
+  const li = document.createElement('li');
+  li.className = cls;
+  const ts = new Date().toLocaleTimeString('ro-RO');
+  li.textContent = `[${ts}] ${msg}`;
+  ul.insertBefore(li, ul.firstChild);
+  while (ul.children.length > 80) ul.removeChild(ul.lastChild);
+}
+
+function clearLog() {
+  document.getElementById('log-list').innerHTML = '';
+}
+
+// ── Culori metrice ────────────────────────────────────────────
+function setMetricColor(id, barId, cardId, val, max, col, topCol) {
+  document.getElementById(id).style.color   = col;
+  document.getElementById(barId).style.width      = Math.min(val / max * 100, 100) + '%';
+  document.getElementById(barId).style.background = col;
+  document.getElementById(cardId).style.borderColor = topCol || col;
+  document.getElementById(cardId).querySelector('.metric-card::before') // skip
+  document.getElementById(cardId).style.setProperty('--bar-col', col);
+}
+
+// ── Actualizare UI ────────────────────────────────────────────
+function updateUI(d) {
+  const kg      = parseFloat(d.kg)      || 0;
+  const sigma   = parseFloat(d.sigma)   || 0;
+  const epsilon = parseFloat(d.epsilon) || 0;
+  const temp    = parseFloat(d.temp)    || 0;
+  const hum     = parseFloat(d.hum)     || 0;
+
+  // Historia
+  histKg.push(kg); histKg.shift();
+
+  // Culori kg
+  const colKg = kgColor(kg);
+  document.getElementById('val-kg').textContent    = kg.toFixed(3);
+  document.getElementById('val-kg').style.color    = colKg;
+  document.getElementById('bar-kg').style.width    = Math.min(kg / KG_ALARMA * 100, 100) + '%';
+  document.getElementById('bar-kg').style.background = colKg;
+  document.getElementById('card-kg').style.borderColor = colKg;
+
+  // σ
+  const colS = kg >= 20 ? '#F85149' : kg >= 8 ? '#F0883E' : kg >= 3 ? '#D29922' : '#58A6FF';
+  document.getElementById('val-sigma').textContent   = sigma.toFixed(5);
+  document.getElementById('val-sigma').style.color   = colS;
+  document.getElementById('bar-sigma').style.width   = Math.min(sigma / (KG_ALARMA / ARIA) * 100, 100) + '%';
+  document.getElementById('bar-sigma').style.background = colS;
+
+  // ε
+  const colE = kg >= 20 ? '#F85149' : kg >= 8 ? '#F0883E' : kg >= 3 ? '#D29922' : '#A78BFA';
+  document.getElementById('val-eps').textContent     = epsilon.toFixed(3);
+  document.getElementById('val-eps').style.color     = colE;
+  document.getElementById('bar-eps').style.width     = Math.min(epsilon / (KG_ALARMA / ARIA / E_KGF * 1e6) * 100, 100) + '%';
+  document.getElementById('bar-eps').style.background = colE;
+
+  // Grinda SVG — schimba culoarea marcii
+  ['sg-line','sg-rect'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.setAttribute('stroke', colKg); }
+  });
+  document.querySelectorAll('#beam-svg line[stroke="#3FB950"]').forEach(l => l.setAttribute('stroke', colKg));
+  document.getElementById('lbl-force').textContent = `F = ${kg.toFixed(3)} kg`;
+  document.getElementById('lbl-force').setAttribute('fill', colKg);
+  document.getElementById('lbl-sigma').textContent = `σ = ${sigma.toFixed(5)} kgF/cm²`;
+  document.getElementById('lbl-sigma').setAttribute('fill', colS);
+
+  // DHT11
+  const colT = temp > 40 ? '#F0883E' : '#58A6FF';
+  const colH = hum  > 76 ? '#F0883E' : '#58A6FF';
+  document.getElementById('bme-temp').textContent   = temp.toFixed(1);
+  document.getElementById('bme-temp').style.color   = colT;
+  document.getElementById('bbar-temp').style.width  = Math.min(temp / 60 * 100, 100) + '%';
+  document.getElementById('bbar-temp').style.background = colT;
+  document.getElementById('bme-hum').textContent    = hum.toFixed(0);
+  document.getElementById('bme-hum').style.color    = colH;
+  document.getElementById('bbar-hum').style.width   = Math.min(hum / 100 * 100, 100) + '%';
+  document.getElementById('bbar-hum').style.background = colH;
+
+  // Alarma
+  const isAlarm = kg >= KG_ALARMA;
+  if (isAlarm && !alarmActive) {
+    alarmActive = true;
+    document.body.classList.add('alarm');
+    document.getElementById('alarm-overlay').style.display = 'block';
+    document.getElementById('alarm-banner').style.display  = 'block';
+    addLog(`🚨 ALARMĂ! Greutate critică: ${kg.toFixed(2)} kg | σ=${sigma.toFixed(4)} kgF/cm²`, 'log-alarm');
+  } else if (!isAlarm && alarmActive) {
+    alarmActive = false;
+    document.body.classList.remove('alarm');
+    document.getElementById('alarm-overlay').style.display = 'none';
+    document.getElementById('alarm-banner').style.display  = 'none';
+  }
+
+  // Alerte nivel
+  if (kg >= 8.0 && kg < 20.0)  { /* logat o singura data mai jos */ }
+
+  // SMS
+  if (d.sms === true || d.sms === 'true') {
+    addLog(`📱 SMS trimis de ESP32!`, 'log-blue');
+  }
+
+  drawChart();
+}
+
+// ── Conexiune MQTT ────────────────────────────────────────────
+function connect() {
+  const badge = document.getElementById('conn-badge');
+  badge.textContent = '◌ CONECTARE...';
+  badge.className   = 'conn-badge';
+
+  const url = `wss://${MQTT_HOST}:${MQTT_PORT}/mqtt`;
+
+  client = mqtt.connect(url, {
+    username:    MQTT_USER,
+    password:    MQTT_PASS,
+    clientId:    'bridge-web-' + Math.random().toString(16).substr(2, 8),
+    clean:       true,
+    reconnectPeriod: 5000,
+    connectTimeout:  10000,
+  });
+
+  client.on('connect', () => {
+    badge.textContent = '● CONECTAT';
+    badge.className   = 'conn-badge connected';
+    document.getElementById('bme-status').textContent   = 'ONLINE';
+    document.getElementById('bme-status').style.color   = '#3FB950';
+    document.getElementById('bbar-status').style.width  = '100%';
+    document.getElementById('bbar-status').style.background = '#3FB950';
+    client.subscribe(TOPIC_DATA);
+    client.subscribe(TOPIC_STATUS);
+    addLog('Conectat la HiveMQ Cloud — date live active.', 'log-green');
+  });
+
+  client.on('message', (topic, payload) => {
+    try {
+      const d = JSON.parse(payload.toString());
+      if (topic === TOPIC_DATA) {
+        updateUI(d);
+        // Alerte nivel (o singura data la trecerea pragului)
+        const kg = parseFloat(d.kg) || 0;
+        if (kg >= 8.0 && kg < 20.0)  addLog(`⚠ Pericol: ${kg.toFixed(2)} kg > 8 kg`, 'log-yellow');
+        else if (kg >= 3.0 && kg < 8.0) addLog(`⚡ Atenție: ${kg.toFixed(2)} kg > 3 kg`, 'log-yellow');
+      }
+    } catch(e) {
+      console.error('Parse error:', e);
+    }
+  });
+
+  client.on('reconnect', () => {
+    badge.textContent = '◌ RECONECTARE...';
+    badge.className   = 'conn-badge';
+    addLog('Reconectare la broker...', '');
+  });
+
+  client.on('offline', () => {
+    badge.textContent = '○ DECONECTAT';
+    badge.className   = 'conn-badge disconnected';
+    document.getElementById('bme-status').textContent = 'OFFLINE';
+    document.getElementById('bme-status').style.color = '#F85149';
+    addLog('Conexiune pierdută.', 'log-red');
+  });
+
+  client.on('error', (err) => {
+    console.error('MQTT error:', err);
+    addLog('Eroare conexiune MQTT: ' + err.message, 'log-red');
+  });
+}
+
+// ── Init ──────────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  resizeCanvas();
+  connect();
+  addLog('Sistem pornit. Se conectează la broker...', '');
+});
+
+window.addEventListener('resize', () => {
+  resizeCanvas();
+});
+</script>
+</body>
+</html>
